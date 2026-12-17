@@ -1,4 +1,4 @@
-package task1;
+package ru.aston.hometask.task1;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DisplayName("Person (immutable) — task1")
+@DisplayName("Person (immutable)")
 class PersonTest {
 
     private Address sourceAddress;
@@ -19,24 +19,21 @@ class PersonTest {
         person = new Person("Алиса", sourceAddress);
     }
 
-    // Defensive copy
     @Nested
     @DisplayName("Defensive copy")
     class DefensiveCopy {
 
         @Test
-        @DisplayName("Изменение исходного Address не влияет на Person")
-        void changingSourceAddressDoesNotAffectPerson() {
+        void when_sourceAddressChanged_then_personKeepsOldCity() {
             sourceAddress.setCity("Питер");
             sourceAddress.setStreet("Невский");
 
-            assertEquals("Москва",   person.getAddress().getCity());
+            assertEquals("Москва", person.getAddress().getCity());
             assertEquals("Тверская", person.getAddress().getStreet());
         }
 
         @Test
-        @DisplayName("Изменение Address из геттера не влияет на Person")
-        void changingAddressFromGetterDoesNotAffectPerson() {
+        void when_addressFromGetterChanged_then_personKeepsOldCity() {
             Address returned = person.getAddress();
             returned.setCity("Сочи");
 
@@ -44,8 +41,7 @@ class PersonTest {
         }
 
         @Test
-        @DisplayName("getAddress() каждый раз возвращает новый объект")
-        void getAddressReturnsFreshInstance() {
+        void when_getAddressCalledTwice_then_returnsDifferentInstances() {
             Address a1 = person.getAddress();
             Address a2 = person.getAddress();
 
@@ -54,32 +50,28 @@ class PersonTest {
         }
 
         @Test
-        @DisplayName("Конструктор копирует, а не сохраняет ссылку")
-        void constructorDoesCopy() {
+        void when_personCreated_then_addressIsNotSameReferenceAsSource() {
             assertNotSame(sourceAddress, person.getAddress());
             assertEquals(sourceAddress, person.getAddress());
         }
     }
 
-    // Wither-методы
     @Nested
-    @DisplayName("Wither-методы")
+    @DisplayName("Wither methods")
     class WitherMethods {
 
         @Test
-        @DisplayName("withName создаёт новый объект")
-        void withNameReturnsNewObject() {
+        void when_withNameCalled_then_returnsNewPersonWithUpdatedName() {
             Person renamed = person.withName("Боб");
 
             assertNotSame(person, renamed);
             assertEquals("Алиса", person.getName());
-            assertEquals("Боб",   renamed.getName());
+            assertEquals("Боб", renamed.getName());
             assertEquals(person.getAddress(), renamed.getAddress());
         }
 
         @Test
-        @DisplayName("withCity создаёт новый объект, исходный не меняется")
-        void withCityReturnsNewObject() {
+        void when_withCityCalled_then_returnsNewPersonWithUpdatedCity() {
             Person moved = person.withCity("Казань");
 
             assertNotSame(person, moved);
@@ -89,41 +81,37 @@ class PersonTest {
         }
 
         @Test
-        @DisplayName("withStreet создаёт новый объект")
-        void withStreetReturnsNewObject() {
+        void when_withStreetCalled_then_returnsNewPersonWithUpdatedStreet() {
             Person moved = person.withStreet("Арбат");
 
             assertNotSame(person, moved);
             assertEquals("Тверская", person.getAddress().getStreet());
-            assertEquals("Арбат",    moved.getAddress().getStreet());
+            assertEquals("Арбат", moved.getAddress().getStreet());
         }
 
         @Test
-        @DisplayName("Цепочка wither-методов не ломает исходный объект")
-        void chainOfWithersKeepsOriginalIntact() {
+        void when_withersChained_then_originalPersonRemainsIntact() {
             Person result = person
                     .withName("Боб")
                     .withCity("Казань")
                     .withStreet("Баумана");
 
-            assertEquals("Алиса",   person.getName());
-            assertEquals("Москва",  person.getAddress().getCity());
+            assertEquals("Алиса", person.getName());
+            assertEquals("Москва", person.getAddress().getCity());
             assertEquals("Тверская", person.getAddress().getStreet());
 
-            assertEquals("Боб",     result.getName());
-            assertEquals("Казань",  result.getAddress().getCity());
+            assertEquals("Боб", result.getName());
+            assertEquals("Казань", result.getAddress().getCity());
             assertEquals("Баумана", result.getAddress().getStreet());
         }
     }
 
-    // equals / hashCode
     @Nested
     @DisplayName("equals / hashCode")
     class EqualsHashCode {
 
         @Test
-        @DisplayName("Равные по значению объекты равны")
-        void sameValuesAreEqual() {
+        void when_twoPersonsHaveSameValues_then_theyAreEqual() {
             Person other = new Person("Алиса", new Address("Москва", "Тверская"));
 
             assertEquals(person, other);
@@ -131,49 +119,42 @@ class PersonTest {
         }
 
         @Test
-        @DisplayName("Разные имена — не равны")
-        void differentNamesNotEqual() {
+        void when_personsHaveDifferentNames_then_notEqual() {
             Person other = new Person("Боб", new Address("Москва", "Тверская"));
             assertNotEquals(person, other);
         }
 
         @Test
-        @DisplayName("Разные адреса — не равны")
-        void differentAddressesNotEqual() {
+        void when_personsHaveDifferentAddresses_then_notEqual() {
             Person other = new Person("Алиса", new Address("Питер", "Невский"));
             assertNotEquals(person, other);
         }
 
         @Test
-        @DisplayName("Сравнение с null и другим типом")
-        void notEqualToNullOrOtherType() {
+        void when_comparedWithNullOrDifferentType_then_notEqual() {
             assertNotEquals(null, person);
             assertNotEquals("строка", person);
         }
     }
 
-    // Валидация
     @Nested
-    @DisplayName("Валидация аргументов")
+    @DisplayName("Validation")
     class Validation {
 
         @Test
-        @DisplayName("null в name → NPE")
-        void nullNameThrows() {
+        void when_nameIsNull_then_throwsNullPointerException() {
             assertThrows(NullPointerException.class,
                     () -> new Person(null, sourceAddress));
         }
 
         @Test
-        @DisplayName("null в address → NPE")
-        void nullAddressThrows() {
+        void when_addressIsNull_then_throwsNullPointerException() {
             assertThrows(NullPointerException.class,
                     () -> new Person("Алиса", null));
         }
 
         @Test
-        @DisplayName("withName(null) → NPE, объект не тронут")
-        void withNullNameThrows() {
+        void when_withNameCalledWithNull_then_throwsAndOriginalUntouched() {
             assertThrows(NullPointerException.class, () -> person.withName(null));
             assertEquals("Алиса", person.getName());
         }
