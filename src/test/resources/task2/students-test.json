@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Антон",
+    "books": [
+      {"title": "Старая",   "author": "Автор 1", "pages": 50,  "year": 1980},
+      {"title": "Новая A",  "author": "Автор 2", "pages": 300, "year": 2015},
+      {"title": "Новая B",  "author": "Автор 3", "pages": 200, "year": 2010},
+      {"title": "Новая C",  "author": "Автор 4", "pages": 100, "year": 2020},
+      {"title": "Новая D",  "author": "Автор 5", "pages": 400, "year": 2005}
+    ]
+  },
+  {
+    "name": "Петя",
+    "books": [
+      {"title": "Новая C",  "author": "Автор 4", "pages": 100, "year": 2020},
+      {"title": "Новая E",  "author": "Автор 6", "pages": 150, "year": 2018},
+      {"title": "Новая F",  "author": "Автор 7", "pages": 250, "year": 2012},
+      {"title": "Старая 2", "author": "Автор 8", "pages": 350, "year": 1990},
+      {"title": "Новая G",  "author": "Автор 9", "pages": 450, "year": 2001}
+    ]
+  }
+]
